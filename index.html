@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Y Apps Store - Daily Wage App Download</title>
+	<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+	<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
     
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -610,15 +612,61 @@
         function openModal(id) { document.getElementById(id).style.display = 'block'; document.body.style.overflow = 'hidden'; }
         function closeModal(id) { document.getElementById(id).style.display = 'none'; document.body.style.overflow = 'auto'; }
 
-        /* --- Friend Share --- */
+        /* --- Referral attribution and Friend Share --- */
         const APP_SHARE_URL = 'https://daily-y-app.github.io/Apk-download';
+        const apkReferralCode = (new URLSearchParams(location.search).get('ref') || '').trim().toUpperCase();
+        const apkFirebaseConfig = {
+            apiKey: "AIzaSyD7T7WZg0fLGTw6ShqDHjOva-btNF6O1AM",
+            authDomain: "seafood-oder.firebaseapp.com",
+            databaseURL: "https://seafood-oder-default-rtdb.firebaseio.com",
+            projectId: "seafood-oder",
+            storageBucket: "seafood-oder.firebasestorage.app",
+            messagingSenderId: "428949391732",
+            appId: "1:428949391732:web:6aa0a31a4f4ba33765c421"
+        };
+        if (!firebase.apps.length) firebase.initializeApp(apkFirebaseConfig);
+        const apkFirestore = firebase.firestore();
+        let apkReferralDeviceId = '';
+
+        async function apkHashSignals(value) {
+            const bytes = new TextEncoder().encode(value);
+            const digest = await crypto.subtle.digest('SHA-256', bytes);
+            return Array.from(new Uint8Array(digest)).map(byte => byte.toString(16).padStart(2, '0')).join('');
+        }
+
+        async function getApkReferralDeviceId() {
+            let saved = '';
+            try { saved = localStorage.getItem('dailywage_apk_referral_device_id') || ''; } catch (error) {}
+            if (saved.startsWith('apkdev_')) return saved;
+            const signals = [screen.width, screen.height, navigator.userAgent, navigator.language, Intl.DateTimeFormat().resolvedOptions().timeZone, navigator.hardwareConcurrency || ''].join('|');
+            saved = `apkdev_${(await apkHashSignals(signals)).slice(0, 40)}`;
+            try { localStorage.setItem('dailywage_apk_referral_device_id', saved); } catch (error) {}
+            return saved;
+        }
+
+        async function recordApkReferralEvent(status = 'visited') {
+            if (!apkReferralCode) return;
+            try {
+                apkReferralDeviceId = apkReferralDeviceId || await getApkReferralDeviceId();
+                const now = new Date().toISOString();
+                const eventRef = apkFirestore.collection('shareReferrals').doc(apkReferralDeviceId);
+                const deviceRef = apkFirestore.collection('shareReferralDevices').doc(apkReferralDeviceId);
+                const event = { referrerCode: apkReferralCode, referredDeviceId: apkReferralDeviceId, status, source: 'apk-download', referralUrl: location.href, userAgent: navigator.userAgent || '', language: navigator.language || '', lastSeenAt: now };
+                if (status === 'visited') event.firstSeenAt = now;
+                if (status === 'downloaded') event.downloadedAt = now;
+                await eventRef.set(event, { merge: true });
+                await deviceRef.set({ deviceId: apkReferralDeviceId, referrerCode: apkReferralCode, source: 'apk-download', lastSeenAt: now }, { merge: true });
+            } catch (error) { console.warn('APK referral tracking failed:', error); }
+        }
+
+        const apkReferralUrl = apkReferralCode ? `${APP_SHARE_URL}?ref=${encodeURIComponent(apkReferralCode)}` : APP_SHARE_URL;
         let shareToastTimer;
 
         async function shareApp() {
             const shareData = {
                 title: 'Daily Wage App',
-                text: 'Daily Wage App ကို ဒီမှာ download လုပ်ပါ။',
-                url: APP_SHARE_URL
+                text: apkReferralCode ? `Daily Wage App ကို ဒီမှာ download လုပ်ပါ။ RC: ${apkReferralCode}` : 'Daily Wage App ကို ဒီမှာ download လုပ်ပါ။',
+                url: apkReferralUrl
             };
 
             if (navigator.share) {
@@ -632,10 +680,10 @@
             }
 
             try {
-                await navigator.clipboard.writeText(APP_SHARE_URL);
+                await navigator.clipboard.writeText(apkReferralUrl);
             } catch (error) {
                 const copyHelper = document.createElement('textarea');
-                copyHelper.value = APP_SHARE_URL;
+                copyHelper.value = apkReferralUrl;
                 copyHelper.setAttribute('readonly', '');
                 copyHelper.style.position = 'fixed';
                 copyHelper.style.opacity = '0';
@@ -667,9 +715,11 @@
         function downloadApp() {
             const apkUrl = 'https://github.com/daily-Y-App/Apk-download/releases/download/V6/daily.wagev1.1.2.apk';
             if (window.confirm('Daily Wage App ကို download လုပ်မလား?')) {
-                window.location.href = apkUrl;
+                recordApkReferralEvent('downloaded').finally(() => { window.location.href = apkUrl; });
             }
         }
+
+        window.addEventListener('DOMContentLoaded', () => recordApkReferralEvent('visited'));
     </script>
 </body>
 </html>
