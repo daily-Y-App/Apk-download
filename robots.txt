@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://daily-y-app.github.io/Apk-download/sitemap.xml
