@@ -43,15 +43,15 @@
             justify-content: center;
             background: #fff;
             padding: 5px 0;
-            height: 150px;
+            height: 120px;
             overflow: hidden;
             transition: height 0.3s;
         }
 
         .header-banner {
-            width: 100%;
-            max-width: 1080px;
-            aspect-ratio: 1080 / 300;
+            width: min(100%, 197px);
+            height: 110px;
+            aspect-ratio: 1279 / 714;
             background: url('https://i.postimg.cc/k4s7Rsqp/1796537178781.jpg') no-repeat center center;
             background-size: contain;
         }
@@ -415,7 +415,7 @@
             if (document.body.scrollTop > 50 || document.documentElement.scrollTop > 50) {
                 banner.style.height = "0px";
             } else {
-                banner.style.height = "150px";
+                banner.style.height = "120px";
             }
         };
 
