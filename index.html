@@ -52,7 +52,7 @@
             width: 100%;
             max-width: 1080px;
             aspect-ratio: 1080 / 300;
-            background: url('https://i.postimg.cc/RhYZsBbz/1781406603024.png') no-repeat center center;
+            background: url('https://i.postimg.cc/k4s7Rsqp/1796537178781.jpg') no-repeat center center;
             background-size: contain;
         }
 
@@ -88,6 +88,9 @@
         .app-card.compact { max-width: 360px; }
         .app-card.compact .app-icon { width: 86px; height: 86px; object-fit: cover; border-radius: 20px; margin-bottom: 12px; box-shadow: 0 8px 18px rgba(15,23,42,0.08); }
         .app-meta { color: var(--text-muted); font-size: 0.78rem; margin: 5px 0 16px; }
+        .download-count { display: inline-flex; align-items: center; gap: 6px; margin: 2px 0 15px; padding: 6px 12px; border-radius: 20px; background: #f0fdf4; color: var(--primary-dark); font-size: 0.78rem; font-weight: 600; }
+        .download-count i { color: var(--primary); }
+        .download-count strong { font-size: 0.9rem; }
         .btn-install.secondary { background: linear-gradient(135deg, var(--primary-dark), var(--primary)); }
 
         .slideshow-wrapper {
@@ -254,6 +257,11 @@
                 <img src="https://i.postimg.cc/mrKY1fwZ/1024x1024.png" width="60" style="margin-bottom:10px">
                 <h2>Daily Wage App</h2>
                 <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:15px;">🚀 Control Your Money. Boost Your Life.</p>
+                <div class="download-count" aria-live="polite" title="စုစုပေါင်း download အရေအတွက်">
+                    <i class="fas fa-download"></i>
+                    <span>ဒေါင်းလုပ်သူ</span>
+                    <strong id="downloadCount">4.5K</strong>
+                </div>
                 
                 <div class="slideshow-wrapper" id="slideshowWrapper" onclick="handleSlideshowClick(event)">
                     <div class="slides" id="appSlides">
@@ -627,6 +635,52 @@
         if (!firebase.apps.length) firebase.initializeApp(apkFirebaseConfig);
         const apkFirestore = firebase.firestore();
         let apkReferralDeviceId = '';
+        const DOWNLOAD_COUNT_START = 4500;
+        const DOWNLOAD_COUNT_REF = apkFirestore.collection('siteStats').doc('dailyWageApp');
+
+        function formatDownloadCount(count) {
+            if (count >= 1000) return `${(count / 1000).toFixed(1).replace('.0', '')}K`;
+            return String(count);
+        }
+
+        function updateDownloadCountDisplay(count) {
+            const countElement = document.getElementById('downloadCount');
+            if (countElement) countElement.textContent = formatDownloadCount(count);
+        }
+
+        async function loadDownloadCount() {
+            try {
+                const snapshot = await DOWNLOAD_COUNT_REF.get();
+                if (snapshot.exists && Number.isFinite(snapshot.data().count)) {
+                    updateDownloadCountDisplay(snapshot.data().count);
+                }
+            } catch (error) {
+                console.warn('Download count load failed:', error);
+            }
+        }
+
+        async function incrementDownloadCount() {
+            try {
+                let updatedCount = DOWNLOAD_COUNT_START + 1;
+                await apkFirestore.runTransaction(async transaction => {
+                    const snapshot = await transaction.get(DOWNLOAD_COUNT_REF);
+                    const currentCount = snapshot.exists && Number.isFinite(snapshot.data().count)
+                        ? Number(snapshot.data().count)
+                        : DOWNLOAD_COUNT_START;
+                    updatedCount = currentCount + 1;
+                    transaction.set(DOWNLOAD_COUNT_REF, { count: updatedCount, updatedAt: new Date().toISOString() }, { merge: true });
+                });
+                updateDownloadCountDisplay(updatedCount);
+            } catch (error) {
+                try {
+                    const localCount = Number(localStorage.getItem('dailywage_download_count') || DOWNLOAD_COUNT_START) + 1;
+                    localStorage.setItem('dailywage_download_count', String(localCount));
+                    updateDownloadCountDisplay(localCount);
+                } catch (fallbackError) {
+                    console.warn('Download count update failed:', fallbackError);
+                }
+            }
+        }
 
         async function apkHashSignals(value) {
             const bytes = new TextEncoder().encode(value);
@@ -715,11 +769,14 @@
         function downloadApp() {
             const apkUrl = 'https://github.com/daily-Y-App/Apk-download/releases/download/V6/daily.wagev1.1.2.apk';
             if (window.confirm('Daily Wage App ကို download လုပ်မလား?')) {
-                recordApkReferralEvent('downloaded').finally(() => { window.location.href = apkUrl; });
+                Promise.allSettled([recordApkReferralEvent('downloaded'), incrementDownloadCount()]).finally(() => { window.location.href = apkUrl; });
             }
         }
 
-        window.addEventListener('DOMContentLoaded', () => recordApkReferralEvent('visited'));
+        window.addEventListener('DOMContentLoaded', () => {
+            loadDownloadCount();
+            recordApkReferralEvent('visited');
+        });
     </script>
 </body>
 </html>
