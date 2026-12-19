@@ -197,6 +197,39 @@
         .info-card { background: #fff; padding: 25px; border-radius: 20px; border: 1px solid #f1f5f9; }
         .info-card h3 { margin-bottom: 15px; font-size: 1.1rem; display: flex; align-items: center; gap: 10px; }
 
+        .faq-section { margin: 0 auto 50px; max-width: 900px; }
+        .faq-heading { text-align: center; margin-bottom: 20px; }
+        .faq-heading h2 { color: var(--text-main); font-size: 1.45rem; margin-bottom: 5px; }
+        .faq-heading p { color: var(--text-muted); font-size: 0.86rem; }
+        .faq-list { display: grid; gap: 10px; }
+        .faq-item {
+            background: #fff; border: 1px solid #e5e7eb; border-radius: 14px;
+            overflow: hidden; box-shadow: 0 5px 18px rgba(15,23,42,0.035);
+        }
+        .faq-item summary {
+            list-style: none; cursor: pointer; padding: 15px 18px; color: var(--text-main);
+            font-weight: 700; font-size: 0.95rem; display: flex; align-items: center;
+            justify-content: space-between; gap: 15px;
+        }
+        .faq-item summary::-webkit-details-marker { display: none; }
+        .faq-item summary::after { content: '+'; color: var(--primary-dark); font-size: 1.25rem; line-height: 1; }
+        .faq-item[open] summary { color: var(--primary-dark); background: #f0fdf4; }
+        .faq-item[open] summary::after { content: '−'; }
+        .faq-answer { padding: 0 18px 16px; color: var(--text-muted); font-size: 0.88rem; line-height: 1.7; }
+        .faq-caption {
+            margin-top: 18px; padding: 18px; border-radius: 16px; text-align: center;
+            background: linear-gradient(135deg, #f0fdf4, #fff); border: 1px solid rgba(46,204,113,0.22);
+            color: var(--primary-dark); font-weight: 600; line-height: 1.7; font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .faq-section { margin-bottom: 35px; }
+            .faq-heading h2 { font-size: 1.25rem; }
+            .faq-item summary { padding: 14px 15px; font-size: 0.88rem; }
+            .faq-answer { padding: 0 15px 14px; font-size: 0.84rem; }
+            .faq-caption { padding: 15px; font-size: 0.82rem; }
+        }
+
         .contact-list { display: grid; gap: 10px; }
         .contact-box {
             display: flex; align-items: center; gap: 12px; padding: 12px;
@@ -255,9 +288,6 @@
         }
 
         footer { text-align: center; padding: 30px 0 110px 0; color: var(--text-muted); font-size: 0.8rem; }
-
-        @media (max-width: 768px) {
-        }
     </style>
 </head>
 <body>
@@ -396,6 +426,44 @@
                 </div>
             </div>
         </div>
+
+        <section class="faq-section" aria-labelledby="faqTitle">
+            <div class="faq-heading">
+                <h2 id="faqTitle">မေးလေ့ရှိသောစကားများ</h2>
+                <p>အမေးအဖြေများ</p>
+            </div>
+            <div class="faq-list">
+                <details class="faq-item">
+                    <summary>Battle Weight ဆိုတာ ဘာလဲ။</summary>
+                    <div class="faq-answer">ဝင်ငွေ၊ OT ဒါမှမဟုတ် စွမ်းဆောင်ရည်ကို အမှတ်နဲ့ အလွယ်ဆုံး သတ်မှတ်ပြီး ယှဉ်ပြိုင်ကြည့်လို့ရတဲ့ စနစ်ပါ။</div>
+                </details>
+                <details class="faq-item">
+                    <summary>Calendar ဆိုတာ ဘာလဲ။</summary>
+                    <div class="faq-answer">ဘယ်နေ့မှာ ဘယ်လောက်ဝင်တယ်၊ ဘယ်လောက်ထွက်တယ်၊ OT ဘယ်နှစ်နာရီရှိလဲဆိုတာ ရက်အလိုက် ပြန်ကြည့်လို့ရတဲ့ ပြက္ခဒိန်စာရင်းပါ။</div>
+                </details>
+                <details class="faq-item">
+                    <summary>Slip ဆိုတာ ဘာလဲ။</summary>
+                    <div class="faq-answer">ကိုယ့်ရဲ့ ဝင်ငွေ၊ OT နဲ့ လက်ကျန်စာရင်းကို တစ်ခါတည်း ရှင်းရှင်းလင်းလင်း ကြည့်လို့ရတဲ့ မှတ်တမ်းစာရွက်ပုံစံပါ။</div>
+                </details>
+                <details class="faq-item">
+                    <summary>တစ်ယောက်ချင်းနဲ့ အဖွဲ့လိုက် ပြိုင်လို့ရလား။</summary>
+                    <div class="faq-answer">ရပါတယ်။ Slip အလိုက် တစ်ယောက်ချင်းစီ ယှဉ်ကြည့်လို့ရသလို အဖွဲ့ဝင်အလိုက်လည်း ငွေကိုပွားစေနိုင်သော နှိုင်းယှဉ်ပြိုင်ပွဲတစ်ခု ပြုလုပ်နိုင်ပါတယ်။</div>
+                </details>
+                <details class="faq-item">
+                    <summary>AI က ဘာလုပ်ပေးလဲ။</summary>
+                    <div class="faq-answer">ဝင်ငွေ၊ ထွက်ငွေနဲ့ OT တွေကို ကိုယ်တိုင် ခေါင်းစားစရာမလိုဘဲ AI နဲ့ အမြန်တွက်ချက်ပေးပါတယ်။</div>
+                </details>
+                <details class="faq-item">
+                    <summary>APKPure မှာ ဘယ်လို ဒေါင်းမလဲ။</summary>
+                    <div class="faq-answer">APKPure ထဲမှာ DailyWage App ကို အခမဲ့ ဒေါင်းလုပ်ဆွဲပြီး အခုပဲ စမ်းသုံးကြည့်လိုက်ပါ။</div>
+                </details>
+                <details class="faq-item">
+                    <summary>နေ့စဉ် ချက်အင်ဝင်တာဆိုတာ ဘာလဲ။</summary>
+                    <div class="faq-answer">နေ့စဉ်ဘောနပ်ကို ပေးနေတာပါ။ DailyWage App က ကုမ္ပဏီနဲ့ အထူး user များအတွက် အထူးဘောနပ် ပေးထားတာပါ။</div>
+                </details>
+            </div>
+            <div class="faq-caption">Battle Weight၊ Calendar၊ Slip၊ တစ်ယောက်ချင်း/အဖွဲ့လိုက် ပြိုင်ဆိုင်မှုနဲ့ AI တွက်ချက်မှုတွေ အကုန်ပါတဲ့ DailyWage App ကို APKPure မှာ အခမဲ့ ဒေါင်းလုပ်ရယူလိုက်ပါ။</div>
+        </section>
     </main>
 
     <div id="imgViewer" onclick="handleViewerClick(event)">
